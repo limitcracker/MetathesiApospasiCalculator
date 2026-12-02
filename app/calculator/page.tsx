@@ -1,6 +1,7 @@
 "use client"
 import useSWR from 'swr'
 import { useEffect, useMemo, useState } from 'react'
+import { computeBandedDurationPoints } from '@/lib/calc'
 
 type FlowSummary = {
   id: string
@@ -254,23 +255,7 @@ export default function CalculatorPage() {
           // Ροή 2: total working months / 12 * 2.5
           points += totalYears * 2.5
         } else if (selectedFlow?.slug === 'apospasi') {
-          // Ροή 3: different multipliers based on years
-          const tier1 = readNumber(getCfg('proypiresia'), 'tier1') || 10
-          const tier2 = readNumber(getCfg('proypiresia'), 'tier2') || 20
-          const multiplier1 = readNumber(getCfg('proypiresia'), 'multiplier1') || 1
-          const multiplier2 = readNumber(getCfg('proypiresia'), 'multiplier2') || 1.5
-          const multiplier3 = readNumber(getCfg('proypiresia'), 'multiplier3') || 2
-          
-          if (totalYears <= tier1) {
-            // Years 1-10: multiplier = 1
-            points += totalYears * multiplier1
-          } else if (totalYears <= tier2) {
-            // Years 11-20: multiplier = 1.5
-            points += totalYears * multiplier2
-          } else {
-            // Years 21+: multiplier = 2
-            points += totalYears * multiplier3
-          }
+          points += computeBandedDurationPoints(getCfg('proypiresia'), totalYears)
         } else {
           // Default calculation for other flows
           const perYearBase = readNumber(getCfg('proypiresia'), 'perYear')
@@ -648,19 +633,7 @@ export default function CalculatorPage() {
                           if (selectedFlow?.slug === 'metathesi') {
                             durationPoints = yearYears * 2.5
                           } else if (selectedFlow?.slug === 'apospasi') {
-                            const tier1 = readNumber(getCfg('proypiresia'), 'tier1') || 10
-                            const tier2 = readNumber(getCfg('proypiresia'), 'tier2') || 20
-                            const multiplier1 = readNumber(getCfg('proypiresia'), 'multiplier1') || 1
-                            const multiplier2 = readNumber(getCfg('proypiresia'), 'multiplier2') || 1.5
-                            const multiplier3 = readNumber(getCfg('proypiresia'), 'multiplier3') || 2
-                            
-                            if (yearYears <= tier1) {
-                              durationPoints = yearYears * multiplier1
-                            } else if (yearYears <= tier2) {
-                              durationPoints = yearYears * multiplier2
-                            } else {
-                              durationPoints = yearYears * multiplier3
-                            }
+                            durationPoints = computeBandedDurationPoints(getCfg('proypiresia'), yearYears)
                           } else {
                             const perYearBase = readNumber(getCfg('proypiresia'), 'perYear')
                             durationPoints = perYearBase * yearYears
@@ -1128,19 +1101,7 @@ export default function CalculatorPage() {
                   configByKey.set(fc.criterion.key, fc.config)
                 }
                 const getCfg = (k: string): unknown => configByKey.get(k)
-                const tier1 = readNumber(getCfg('proypiresia'), 'tier1') || 10
-                const tier2 = readNumber(getCfg('proypiresia'), 'tier2') || 20
-                const multiplier1 = readNumber(getCfg('proypiresia'), 'multiplier1') || 1
-                const multiplier2 = readNumber(getCfg('proypiresia'), 'multiplier2') || 1.5
-                const multiplier3 = readNumber(getCfg('proypiresia'), 'multiplier3') || 2
-                
-                if (totalYears <= tier1) {
-                  totalDurationPoints = totalYears * multiplier1
-                } else if (totalYears <= tier2) {
-                  totalDurationPoints = totalYears * multiplier2
-                } else {
-                  totalDurationPoints = totalYears * multiplier3
-                }
+                totalDurationPoints = computeBandedDurationPoints(getCfg('proypiresia'), totalYears)
               } else {
                 const configByKey = new Map<string, unknown>()
                 for (const fc of selectedFlow.flowCriteria) {

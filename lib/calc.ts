@@ -63,6 +63,25 @@ function readBoolean(obj: unknown, key: string): boolean {
   return value === true
 }
 
+export function computeBandedDurationPoints(cfg: unknown, totalYears: number): number {
+  const tier1 = readNumber(cfg, 'tier1') || 10
+  const tier2 = readNumber(cfg, 'tier2') || 20
+  const multiplier1 = readNumber(cfg, 'multiplier1') || 1
+  const multiplier2 = readNumber(cfg, 'multiplier2') || 1.5
+  const multiplier3 = readNumber(cfg, 'multiplier3') || 2
+
+  if (totalYears <= tier1) {
+    return totalYears * multiplier1
+  }
+
+  const firstBandPoints = tier1 * multiplier1
+  if (totalYears <= tier2) {
+    return firstBandPoints + (totalYears - tier1) * multiplier2
+  }
+
+  return firstBandPoints + (tier2 - tier1) * multiplier2 + (totalYears - tier2) * multiplier3
+}
+
 export function computePointsForGroup(
   flow: FlowWithCriteria,
   group: PlacementGroup & { placements: PlacementEntry[] }
